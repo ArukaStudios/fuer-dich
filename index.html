@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Für dich">
+<meta name="theme-color" content="#1a0b22">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Für dich 💌</title>
+<style>
+:root{--ink:#fff7fb;--mut:#d9b8cc;--rose:#ff7aa8;--gold:#ffd6a0;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;color:var(--ink);
+background:radial-gradient(120% 80% at 50% 0%,#5a1f4e 0%,#2a0f33 45%,#14081c 100%) fixed;overflow:hidden;
+display:flex;align-items:center;justify-content:center;
+padding:max(24px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom))}
+#sky{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.p{position:absolute;bottom:-40px;opacity:0;animation:up linear infinite;color:#ffb3cf;filter:blur(.3px)}
+@keyframes up{0%{transform:translateY(0) scale(.8);opacity:0}10%{opacity:.55}90%{opacity:.35}100%{transform:translateY(-110vh) scale(1.1);opacity:0}}
+.wrap{position:relative;width:100%;max-width:430px;text-align:center}
+.kicker{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);opacity:.9}
+h1{font-family:ui-serif,"New York",Georgia,serif;font-weight:500;font-size:34px;margin:8px 0 4px;letter-spacing:-.3px}
+.day{color:var(--mut);font-size:14px}
+.card{position:relative;margin:28px 0 22px;min-height:280px;border-radius:28px;padding:34px 26px;
+background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.04));border:1px solid var(--line);
+box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.15);
+-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center}
+.seal{font-size:64px;filter:drop-shadow(0 8px 24px rgba(255,90,150,.45));animation:float 3.2s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px) rotate(-3deg)}}
+.hint{color:var(--mut);font-size:15px;margin-top:14px;line-height:1.5}
+.quote{font-family:ui-serif,"New York",Georgia,serif;font-size:24px;line-height:1.45;font-style:italic;letter-spacing:.1px}
+.quote span{opacity:0;filter:blur(6px);display:inline-block;transform:translateY(6px);transition:opacity .6s,filter .6s,transform .6s}
+.quote span.in{opacity:1;filter:none;transform:none}
+.mark{position:absolute;font-family:Georgia,serif;font-size:80px;color:rgba(255,122,168,.25);line-height:1}
+.mark.l{top:10px;left:16px}.mark.r{bottom:-18px;right:18px}
+button.claim{width:100%;border:0;border-radius:20px;padding:19px 20px;font-size:18px;font-weight:650;color:#2a0d22;cursor:pointer;
+background:linear-gradient(90deg,#ffd6a0,#ff9ec2 55%,#ff7aa8);box-shadow:0 14px 34px rgba(255,110,160,.4);
+transition:transform .15s,box-shadow .2s;font-family:inherit}
+button.claim:active{transform:scale(.97)}
+button.claim.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 14px 48px rgba(255,110,160,.75)}}
+.after{color:var(--mut);font-size:15px;line-height:1.6}
+.after b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+.links{display:flex;gap:10px;justify-content:center;margin-top:18px}
+.links button{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:10px 14px;
+font-size:14px;font-family:inherit;cursor:pointer}
+.hide{display:none!important}
+/* Sammlung */
+#album{position:fixed;inset:0;background:rgba(15,6,20,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+overflow-y:auto;padding:max(24px,env(safe-area-inset-top)) 20px 40px;z-index:5}
+#album h2{font-family:ui-serif,"New York",Georgia,serif;font-weight:500;font-size:28px;text-align:center;margin:10px 0 4px}
+#album .sub{text-align:center;color:var(--mut);font-size:14px;margin-bottom:20px}
+.entry{max-width:430px;margin:0 auto 12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.entry small{color:var(--gold);font-size:12px;letter-spacing:1px;text-transform:uppercase}
+.entry p{font-family:ui-serif,"New York",Georgia,serif;font-style:italic;font-size:17px;line-height:1.45;margin-top:6px}
+.close{position:sticky;top:0;display:block;margin:0 auto 6px;background:var(--card);border:1px solid var(--line);color:var(--ink);
+border-radius:14px;padding:10px 18px;font-size:15px;font-family:inherit}
+.toast{position:fixed;left:50%;bottom:max(30px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#2a0d22;
+padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="sky"></div>
+
+<div class="wrap">
+  <div class="kicker">Nur für dich</div>
+  <h1 id="title">Dein täglicher Rizz</h1>
+  <div class="day" id="day"></div>
+
+  <div class="card" id="card">
+    <div id="closed">
+      <div class="seal">💌</div>
+      <div class="hint" id="closedHint">Heute wartet etwas auf dich.</div>
+    </div>
+    <div id="open" class="hide">
+      <span class="mark l">“</span><div class="quote" id="quote"></div><span class="mark r">”</span>
+    </div>
+  </div>
+
+  <button class="claim pulse" id="claim">Täglichen Rizz beanspruchen ✨</button>
+  <div class="after hide" id="after">Dein nächster Rizz wartet in <b id="cd">--:--:--</b><br>Komm morgen wieder ❤️</div>
+  <div class="links">
+    <button id="copy" class="hide">📋 Kopieren</button>
+    <button id="albumBtn">📖 Unsere Sammlung</button>
+  </div>
+</div>
+
+<div id="album" class="hide">
+  <button class="close" id="albumClose">Schließen</button>
+  <h2>Unsere Sammlung</h2>
+  <div class="sub" id="albumSub"></div>
+  <div id="albumList"></div>
+</div>
+<div class="toast" id="toast">Kopiert 💕</div>
+
+<script>
+// ======================================================
+//  EINSTELLUNGEN
+//  START: Ab diesem Tag gibt es jeden Tag einen neuen Spruch (Jahr-Monat-Tag).
+// ======================================================
+const START = "2026-12-22";
+const LINES = [
+"Wenn ich ein Stern wäre, würde ich jede Nacht ein bisschen heller leuchten, nur damit du öfter nach oben schaust.",
+"Der Mond hat mich gestern gefragt, warum ich nicht mehr zu ihm hochschaue. Ich hab nur gesagt: Ich hab was Schöneres gefunden.",
+"Ich wäre gern dein Kopfkissen. Dann wüsste ich als Erster, wovon du träumst.",
+"Bist du ein Sonnenaufgang? Seit du da bist, will ich nicht mehr länger schlafen.",
+"Wenn Blicke Briefe wären, hätte ich dir schon Bücher geschrieben.",
+"Ich würde gern der Regen sein, der dich überrascht, nur um zu sehen, wie du lachst, wenn du rennst.",
+"Weißt du, was das Schönste an meinem Tag ist? Der Moment, in dem ich merke, dass du drin vorkommst.",
+"Ich hab versucht, dich nicht zu vermissen. Mein Herz hat mich nur ausgelacht.",
+"Wenn du ein Lied wärst, würde ich dich auf Dauerschleife hören, und die Nachbarn müssten damit leben.",
+"Ich glaub, ich hab ein Problem: Ich lächle mein Handy an, bevor ich überhaupt weiß, was du geschrieben hast.",
+"Deine Stimme ist der einzige Wecker, bei dem ich nicht auf Schlummern drücken würde.",
+"Ich wäre gern ein Sandkorn an deinem Strand. Dann dürfte ich jeden Abend mit dir den Sonnenuntergang sehen.",
+"Wenn Schönheit Zeit wäre, wärst du die Ewigkeit, und ich hätte endlich genug davon.",
+"Du bist wie Kaffee am Morgen: Ohne dich funktioniere ich irgendwie, aber nicht gut.",
+"Ich hab den Sternen deinen Namen gesagt. Seitdem flüstern sie nur noch.",
+"Wenn ich ein Herbstblatt wäre, würde ich nur fallen, um vor deinen Füßen zu landen.",
+"Bist du WLAN? Ich fühl mich so verbunden, obwohl ich dich nicht sehe.",
+"Ich will nicht die Sonne in deinem Leben sein. Ich will der Grund sein, warum du sie überhaupt bemerkst.",
+"Manche Menschen sammeln Briefmarken. Ich sammle die Sekunden, in denen du mich anlächelst.",
+"Ich würde den Winter lieben, wenn er bedeutet, dass du dich an mich kuschelst.",
+"Du bist die Art Gedanke, die man absichtlich zweimal denkt.",
+"Wenn das Meer wüsste, wie tief meine Gefühle für dich sind, würde es sich schämen.",
+"Ich wäre gern deine Lieblingsjacke. Ich würde dich jeden Tag ein bisschen fester halten.",
+"Vorsicht, dein Lächeln ist ansteckend, und ich hab gerade keine Abwehrkräfte mehr.",
+"Ich hab im Wörterbuch nach „perfekt“ gesucht. Da war nur ein Platz für dein Foto frei.",
+"Wenn ich Luft holen muss, dann am liebsten in deiner Nähe. Da schmeckt sie nach Frühling.",
+"Du bist die einzige Ablenkung, für die ich gern alles stehen und liegen lasse.",
+"Ich glaube, der Himmel hat dich vermisst. Aber ich gebe dich nicht zurück.",
+"Ich wäre gern ein Tropfen Tau auf deiner Rose, nur einen Morgen lang, und es wäre der beste meines Lebens.",
+"Bist du ein Zauberer? Jedes Mal, wenn ich dich ansehe, verschwindet alles andere.",
+"Andere zählen Schafe zum Einschlafen. Ich zähle die Gründe, warum ich dich liebe, und komme nie ans Ende.",
+"Wenn du eine Farbe wärst, gäbe es keinen Namen für dich. Nur ein Seufzen.",
+"Ich grinse manchmal einfach so in der Bahn. Die Leute schauen komisch. Sie kennen dich halt nicht.",
+"Ich hab Gänsehaut. Nicht weil mir kalt ist, sondern weil ich gerade an dich gedacht hab.",
+"Wenn Küsse Schneeflocken wären, würde ich dir einen Schneesturm schicken.",
+"Ich wäre gern der Wind in deinen Haaren. Ich würde sie durcheinanderbringen und trotzdem bleiben dürfen.",
+"Der Herbst nimmt den Bäumen ihre Blätter. Du hast mir meine Ruhe genommen, und ich will sie nicht zurück.",
+"Ich muss dich warnen: Ich hab vor, dich heute in Gedanken mindestens hundertmal zu küssen.",
+"Bist du eine Bibliothek? Ich könnte dich stundenlang lesen und würde nie fertig.",
+"Wenn ich ein Fluss wäre, würde jeder Weg, den ich nehme, bei dir münden.",
+"Du bist das Gedicht, das ich nie schreiben konnte, weil mir die Worte zu klein waren.",
+"Ich will deine Lieblingsgewohnheit werden.",
+"Wenn die Welt untergeht, will ich nur eine Sache: dass du neben mir stehst und lachst.",
+"Ich wäre gern die Kerze auf deinem Nachttisch. Ich würde mich langsam verzehren, nur um dich warm zu halten.",
+"Wusstest du, dass du nachts heller strahlst als alle Straßenlaternen auf meinem Heimweg?",
+"Wenn du müde bist, leg deinen Kopf an mich. Ich trage deine Gedanken, bis du wieder lachst.",
+"Ich hab das Universum um ein Zeichen gebeten. Es hat mir deine Nachricht geschickt.",
+"Bist du Schokolade? Ich weiß, dass zu viel von dir nicht gesund sein soll, aber es ist mir egal.",
+"Ich wäre gern der Schatten, der dir im Sommer folgt. Immer bei dir, ohne dich je zu stören.",
+"Dein Name klingt in meinem Kopf wie das Ende eines guten Liedes: Man will sofort wieder von vorne anfangen.",
+"Ich hab meinem Herzen verboten, so schnell zu schlagen, wenn du schreibst. Es hört nicht auf mich.",
+"Wenn das Leben ein Film wäre, würde ich jede Szene wegschneiden, in der du nicht vorkommst.",
+"Ich glaube, mein Lieblingsort ist nicht ein Ort, sondern direkt neben dir.",
+"Du bist wie Sommerregen: Du kommst überraschend, und plötzlich riecht alles nach Leben.",
+"Darf ich dich heute in Gedanken entführen? Ich bring dich auch pünktlich zurück. Vielleicht.",
+"Ich würde gern die Seite in deinem Tagebuch sein, die du am häufigsten liest.",
+"Wenn deine Augen Ozeane sind, dann hab ich keine Angst vorm Ertrinken.",
+"Ich wäre gern deine Teetasse. Du würdest mich jeden Abend in beide Hände nehmen.",
+"Seit ich dich kenne, ist mein Lieblingswort ein Name.",
+"Ich hab versucht, dich mit einer Blume zu vergleichen, aber die Blume hat sich beschwert.",
+"Bist du ein Kompass? Egal, wo ich bin, mein Herz zeigt immer in deine Richtung.",
+"Ich wäre gern die Musik in deinen Kopfhörern. Dann wäre ich jeden Tag ganz nah an deinen Gedanken.",
+"Der Sonnenuntergang heute war wunderschön, aber irgendwie hat er mich nur an dich erinnert.",
+"Wenn ich dich anschaue, vergesse ich, was ich sagen wollte, und das ist mir mit niemandem sonst passiert.",
+"Ich bin kein Fotograf, aber ich kann uns zusammen schon ziemlich gut vor mir sehen.",
+"Wenn Herzen Schlüssel hätten, hättest du meinen längst in der Tasche.",
+"Du bist die Ruhe nach einem lauten Tag und gleichzeitig das Herzklopfen davor.",
+"Ich würde gern der erste Gedanke sein, den du morgens hast, und der letzte, bevor du einschläfst.",
+"Mit dir fühlt sich selbst Schweigen an wie ein Gespräch.",
+"Ich hab einen Wunsch frei und verschwende ihn nicht. Ich hab ja dich.",
+"Sei vorsichtig, wenn du so lächelst. Irgendwo verliebt sich gerade jemand. Ich zum Beispiel.",
+"Ich wäre gern der Mantel, in den du dich im Dezember einkuschelst. Ich würde dich nie frieren lassen.",
+"Du riechst nach Zuhause, und ich wusste vorher nicht, dass Zuhause einen Duft hat.",
+"Ich hab mir den Himmel angesehen und gedacht: Ganz nett, aber hast du schon mal ihr Lachen gehört?",
+"Wenn ich ein Gedicht wäre, wärst du jede Zeile, die sich reimt.",
+"Ich will mit dir alt werden und trotzdem jeden Tag ein bisschen neu verliebt.",
+"Bist du eine Sternschnuppe? Ich hab mir nämlich gerade gewünscht, dass du an mich denkst.",
+"Deine Hand in meiner fühlt sich an, als hätten die beiden sich schon lange gesucht.",
+"Ich wäre gern die Brücke zwischen deinen Träumen und deinem Morgen.",
+"Du bist mein Lieblingsgrund, das Handy nicht wegzulegen.",
+"Wenn die Zeit stehen bleiben könnte, wüsste ich genau, bei welchem Moment mit dir.",
+"Ich hab ein schlechtes Gedächtnis, aber an jedes einzelne Mal, wo du mich angesehen hast, erinnere ich mich.",
+"Wenn ich ein Baum wäre, würde ich meine Äste nach dir ausstrecken statt nach der Sonne.",
+"Du siehst heute gefährlich gut aus. Ich hab's nicht gesehen, ich weiß es einfach.",
+"Ich wäre gern dein Spiegel. Dann würde ich dir jeden Morgen zeigen, wie schön du bist.",
+"Mein Herz hat keine Ahnung von Geduld, sobald es um dich geht.",
+"Du bist das Licht, das in einem dunklen Zimmer zuerst angeht.",
+"Ich würde die Sterne vom Himmel holen, aber ehrlich gesagt bist du heller.",
+"Weißt du, was Liebe ist? Ich auch nicht genau, aber ich bin mir sicher, sie hat dein Gesicht.",
+"Ich wäre gern der Sand unter deinen Füßen am Meer. Du würdest Spuren in mir hinterlassen, und genau das will ich.",
+"Wenn ich dich anrufe und du nicht rangehst, vermisst mein Ohr deine Stimme ein bisschen mehr als sonst.",
+"Ich hab ein neues Hobby: an dich denken. Ich werde immer besser darin.",
+"Bist du ein Puzzle? Mir hat nämlich genau ein Teil gefehlt, und du passt perfekt.",
+"Der Frühling kommt jedes Jahr, aber nur du bringst die Blüten in mir zum Aufgehen.",
+"Du bist wie ein Lieblingsbuch, bei dem man die letzten Seiten nicht lesen will, damit es nie endet.",
+"Ich wäre gern die Schneeflocke, die auf deiner Nasenspitze landet. Ich würde schmelzen, aber glücklich.",
+"Ich will nicht dein Held sein. Ich will der sein, bei dem du keinen brauchst.",
+"Es gibt sieben Weltwunder. Ich kenne ein achtes, und es liest gerade diesen Satz.",
+"Wenn du traurig bist, will ich der Grund sein, warum du trotzdem lächelst.",
+"Du hast mir nie Blumen geschenkt, und trotzdem blüht in mir alles, wenn du da bist.",
+"Ich wäre gern die Wolke über dir. Ich würde dir Schatten geben und nie regnen.",
+"Du bist der einzige Mensch, bei dem ich „Gute Nacht“ schreibe und es eigentlich nicht meine.",
+"Bist du ein Magnet? Ich laufe ständig in deine Richtung, ohne es zu planen.",
+"Wenn ich Maler wäre, würde ich nur noch eine Farbe kaufen: die Farbe deiner Augen.",
+"Ich hab mal gelesen, Glück sei ein Zustand. Ich glaube, Glück ist eine Person.",
+"Du bist das „Endlich“ nach einem langen Tag.",
+"Leg mal dein Ohr an meine Brust. Hörst du das? Das ist dein Name, nur in Herzschlägen buchstabiert.",
+"Mit dir würde ich sogar im Regen tanzen, und ich kann nicht mal tanzen.",
+"Deine Lippen sehen aus, als würden sie Geheimnisse verraten, wenn man sie lieb fragt.",
+"Ich hab dem Wind eine Nachricht für dich mitgegeben. Wenn es heute leicht weht: Das war ich.",
+"Du bist die Pause, die mein Kopf immer wieder einlegt.",
+"Ich will der Mensch sein, bei dem du dich nie verstellen musst.",
+"Wenn ich ein Wort für dich erfinden dürfte, würde es nach Sommer klingen und nach Ewigkeit schmecken.",
+"Ich wäre gern der Morgentau, der dich weckt. Sanft, kühl und nur ganz kurz, bevor du mich vergisst.",
+"Du bist so schön, dass sogar meine Gedanken leiser werden, wenn du vorkommst.",
+"Ich hab einen Platz in meinem Herzen, der nicht vermietet wird. Er gehört dir.",
+"Bist du ein Feuerwerk? Mein Herz macht jedes Mal einen Knall, wenn ich dich sehe.",
+"Wenn Sehnsucht ein Ort wäre, hätte ich da einen Zweitwohnsitz.",
+"Ich würde gern dein Lieblingslied sein. Du würdest lauter drehen, wenn ich komme.",
+"Du bist mein Lieblingskapitel in einem Buch, das ich nicht weglegen kann.",
+"Du hast mir nichts versprochen, und trotzdem fühle ich mich bei dir sicher.",
+"Ich wäre gern die Laterne an deiner Straße. Ich würde jede Nacht auf dich warten.",
+"Wenn ich dir in die Augen schaue, vergesse ich, dass es außerhalb von ihnen noch eine Welt gibt.",
+"Du bist wie ein warmes Getränk an einem kalten Tag: Man spürt dich bis in die Fingerspitzen.",
+"Ich glaube, ich bin allergisch gegen Abstand zu dir.",
+"Wenn Liebe eine Sprache wäre, wärst du meine Muttersprache.",
+"Ich wäre gern ein Schmetterling. Dann könnte ich dir zeigen, wie es sich anfühlt, wenn du mich anschaust.",
+"Bist du müde? Du läufst nämlich schon den ganzen Tag durch meinen Kopf.",
+"Für dich würde ich sogar den Abwasch freiwillig machen. Und das sagt viel.",
+"Ich hab den Ozean gefragt, wie man jemanden für immer umarmt. Er hat mich an die Küste geschickt.",
+"Du bist das Licht am Ende des Tunnels und die Musik im Auto auf dem Weg dahin.",
+"Mein Herz klopft nicht. Es klopft an. Bei dir.",
+"Ich wäre gern dein Wintermorgen. Ich würde dich erst mit Frost überraschen und dann mit Sonne.",
+"Wenn ich ein Gefühl erfinden dürfte, wäre es das, was ich spüre, wenn du meinen Namen sagst.",
+"Früher hab ich Liebeslieder weggeklickt. Jetzt singe ich sie im Auto mit und denke an dich.",
+"Ich würde gern die Uhr sein, die du ansiehst, wenn du auf mich wartest. Dann könnte ich mich beeilen.",
+"Du bist eine schöne Frage, und ich will den Rest meines Lebens die Antwort suchen.",
+"Ich bin nicht eifersüchtig auf andere. Nur auf die Sonne, weil sie dich jeden Tag zuerst sieht.",
+"Wenn ich die Wolken verschieben könnte, würde ich sie zu deinem Namen formen.",
+"Zufall? Nein. Das Universum hat einfach gewusst, dass ich dich brauche.",
+"Ich wäre gern ein Gedanke in deinem Kopf. Ich würde mich in der ersten Reihe hinsetzen.",
+"Bist du ein Sonnenuntergang? Ich könnte dich nämlich stundenlang ansehen, ohne dass mir langweilig wird.",
+"Du küsst nicht nur meine Lippen. Du küsst irgendwie meine ganze Woche schön.",
+"Ich hab Heimweh, sobald du den Raum verlässt.",
+"Wenn ich dich umarme, will ich, dass die Welt kurz den Atem anhält.",
+"Ich wäre gern die Feder in deinem Kissen. Ich würde dich weich auffangen, jede Nacht.",
+"Du bist das Beste, was mir passiert ist, und ich hab nicht mal einen Wunsch dafür benutzt.",
+"Weißt du, warum die Nacht so dunkel ist? Weil das ganze Licht bei dir wohnt.",
+"Ich mag dich so sehr, dass mein Lieblingsessen auf Platz zwei gerutscht ist.",
+"Ich wäre gern der Fluss, an dem du sitzt. Ich würde dir alle Geheimnisse des Meeres erzählen.",
+"Du bist die Melodie, die ich summe, ohne es zu merken.",
+"Wenn ich nachts nicht schlafen kann, liegt das daran, dass meine Gedanken lieber bei dir wach bleiben.",
+"Ich würde mit dir überall hingehen, sogar zu IKEA am Samstag.",
+"Bist du ein Gemälde? Ich will dich nämlich in einem Museum aufhängen und jeden Tag besuchen.",
+"Ich hab gelernt, dass Schönheit verblasst. Dann hab ich dich gesehen und gedacht: Das Gesetz gilt hier wohl nicht.",
+"Du bist meine Lieblingsunterbrechung.",
+"Ich wäre gern dein Regenschirm. Dann würde ich mich jedes Mal freuen, wenn es regnet.",
+"Wenn du lächelst, kriegt sogar mein schlechter Tag Komplexe.",
+"Ich hab dir einen Platz im Herzen freigehalten. Du hast gleich die ganze Wohnung genommen.",
+"Du bist wie das Meer: Ich kann nie genug von dir sehen, und jedes Mal bist du ein bisschen anders.",
+"Ich wäre gern ein Brief von dir. Ich würde mich hundertmal lesen lassen.",
+"Ich kann nicht kochen, aber für dich würde ich mein Herz auf kleiner Flamme halten.",
+"Du bist kein Zufall. Du bist das, worauf das Leben die ganze Zeit hingearbeitet hat.",
+"Wenn ich ein Sternbild wäre, würde ich die Form deiner Hand annehmen.",
+"Ich hab Schmetterlinge im Bauch, und ich glaube, die haben eine Party geplant.",
+"Bist du ein Lagerfeuer? In deiner Nähe will ich nämlich bis spät in die Nacht bleiben.",
+"Du bringst mein Herz zum Stolpern, und es fällt jedes Mal in deine Richtung.",
+"Ich wäre gern der Atem, der auf deiner kalten Fensterscheibe ein Herz malt.",
+"Du bist meine Lieblingsantwort auf die Frage, wie es mir geht.",
+"Ich will dich nicht besitzen. Ich will nur jeden Morgen derjenige sein, den du wählst.",
+"Du bist so warm, dass ich im Winter keine Heizung brauche, nur deine Nähe.",
+"Wenn mein Herz ein Haus wäre, hättest du den Ersatzschlüssel und den Lieblingssessel.",
+"Ich wäre gern der Lippenstift auf deinen Lippen. Ich wäre jeden Tag ganz nah dran an deinen schönsten Worten.",
+"Mit dir fühlt sich jeder Montag an wie ein Freitagabend.",
+"Ich glaube, ich hab mich nicht verliebt. Ich bin hineingefallen, ganz tief, und will nicht raus.",
+"Früher fand ich alte Liebesbriefe kitschig. Heute würde ich dir jeden Tag einen schreiben.",
+"Bist du ein Ozean? Ich bin nämlich schon ganz tief drin und kann den Boden nicht mehr sehen.",
+"Ich wäre gern die Sonne, die dich morgens an der Nase kitzelt, bis du lächelnd aufwachst.",
+"Wenn ich ein Superheld wäre, wäre meine Kraft, dich jeden Tag zum Lachen zu bringen.",
+"Du bist der leiseste Gedanke und gleichzeitig der lauteste in meinem Kopf.",
+"Ich hab die Wolken gefragt, ob sie dich gesehen haben. Sie haben nur gesagt: Jeder sieht sie.",
+"Ich will mit dir die Sterne zählen und mich absichtlich verzählen, damit wir von vorn anfangen.",
+"Du bist die Ausnahme in jeder Regel, die ich mir je gemacht hab.",
+"Ich wäre gern die Haarsträhne, die dir ins Gesicht fällt. Ich wäre dir ständig im Weg, aber du würdest mich lächelnd zurückstreichen.",
+"Dein Lachen ist mein Lieblingsgeräusch, sogar besser als Regen auf dem Dach.",
+"Mein Kopf sagt „Bleib cool“, und mein Herz macht trotzdem Saltos.",
+"Bist du Kunst? Ich verstehe dich nämlich nicht ganz, aber ich könnte dich ewig betrachten.",
+"Du bist mein Lieblingsort auf der Welt, und du passt sogar in meine Arme.",
+"Ich wäre gern dein Sommer. Ich würde dich bräunen, wärmen und nie enden.",
+"Wenn ich dich küsse, schmeckt die Welt kurz nach Zucker.",
+"Ich hab keinen Plan für die Zukunft, nur einen Namen.",
+"Du bist der Mensch, bei dem ich nicht schön schreiben muss, und trotzdem will ich es.",
+"Ich würde gern eine Melodie für dich sein, die nicht mehr aus deinem Kopf geht.",
+"Du hast diese Art, mich anzusehen, als wäre ich das Spannendste im Raum. Und ich weiß nicht, was ich damit machen soll, außer dich zu lieben.",
+"Wenn du meine Hand nimmst, hört die Welt auf, so laut zu sein.",
+"Bist du ein Weckruf? Seit dir fühlt sich mein Leben nämlich wacher an.",
+"Ich wäre gern ein Gedicht an deiner Kühlschranktür. Du würdest jeden Tag an mir vorbeigehen und kurz lächeln.",
+"Du bist mein liebstes „Was wäre, wenn“, das wahr geworden ist.",
+"Ich hab dich angesehen und plötzlich verstanden, warum Leute Sonette schreiben.",
+"Ich will die Gänsehaut sein, die du bekommst, wenn jemand dein Lieblingslied spielt.",
+"Du bist wie die erste warme Nacht im Jahr. Alles wird leichter.",
+"Wenn ich ein Wunsch wäre, würde ich mich von dir aussprechen lassen.",
+"Du hast mich nicht gerettet, du hast mich gefunden. Und das ist irgendwie noch schöner.",
+"Ich wäre gern dein Hoodie. Du würdest mich klauen und nie zurückgeben, und genau das wäre mein Plan.",
+"Seit es dich gibt, sind Sonnenaufgänge nicht mehr nur Licht. Sie sind ein neuer Tag mit dir.",
+"Deine Augen haben mehr Geschichten als jedes Buch in meinem Regal.",
+"Ich würde einen Drachen für dich besiegen. Oder zumindest eine Spinne. Wahrscheinlich eher die Spinne.",
+"Bist du ein Herbstnachmittag? Bei dir will ich mich nämlich in eine Decke wickeln und nie wieder aufstehen.",
+"Ich will der Mensch sein, an den du denkst, wenn du was Schönes siehst.",
+"Du bist meine Lieblingsfarbe an grauen Tagen.",
+"Ich wäre gern ein Stern in deinem Sternzeichen. Dann würde ich dein Schicksal ein bisschen in meine Richtung schubsen.",
+"Wenn du lachst, verstehe ich, warum Blumen sich zur Sonne drehen.",
+"Ich mag dich auf eine Art, für die es noch kein Emoji gibt.",
+"Mit dir ist sogar Warten auf den Bus romantisch.",
+"Ich hab mir vorgenommen, dich heute nicht zu vermissen. Es ist gerade 7:03 Uhr und ich hab versagt.",
+"Du bist die schönste Abkürzung, die mein Leben je genommen hat.",
+"Ich wäre gern die Stille zwischen zwei Liedern, in der du kurz an mich denkst.",
+"Bist du ein Leuchtturm? Ich finde nämlich immer zurück zu dir, egal wie dunkel es ist.",
+"Deine Nähe ist mein liebster Wetterbericht: sonnig, egal was draußen passiert.",
+"Ich will dich nicht nur küssen. Ich will dich so küssen, dass du die Uhrzeit vergisst.",
+"Du bist mein Lieblingsgrund, früher Feierabend zu machen.",
+"Ich wäre gern der Mond in deinem Fenster. Ich würde jede Nacht ein bisschen näher kommen.",
+"Wenn ich dich beschreiben müsste, würde ich aufgeben und einfach auf dich zeigen.",
+"Du bist die Art Mensch, für die Dichter früher Kriege angefangen hätten. Ich schreibe dir lieber Sprüche.",
+"Ich verliere mich gern in Gedanken, solange sie zu dir führen.",
+"Bist du ein Geschenk? Ich würde dich nämlich am liebsten jeden Tag neu auspacken.",
+"Ich wäre gern das Lesezeichen in deinem Buch. Ich würde immer genau da warten, wo du aufgehört hast.",
+"Mit dir ist der Himmel nicht die Grenze. Er ist nur die Aussicht.",
+"Du bist mein Lieblingsgefühl in Menschengestalt.",
+"Ich hab dich in meinen Träumen getroffen. Du warst genauso schön, nur hast du mich öfter geküsst.",
+"Wenn ich die Wahl hätte zwischen tausend Sonnenuntergängen und einem Abend mit dir, würde ich die Sonne untergehen lassen.",
+"Ich wäre gern der Herzschlag, der schneller wird, wenn du mich siehst.",
+"Du bist das „Gute Morgen“, auf das ich mich freue, bevor ich die Augen aufmache.",
+"Mein Herz hat einen schlechten Orientierungssinn. Es läuft immer nur zu dir.",
+"Bist du ein Song von früher? Bei dir fühle ich mich nämlich zu Hause und gleichzeitig verliebt.",
+"Ich wäre gern dein Wochenende. Du würdest dich die ganze Woche auf mich freuen.",
+"Du bist die Sorte Licht, die man nicht ausmacht, nur weil es schon spät ist.",
+"Ich will deine Wange küssen, bis du rot wirst. Und dann noch ein bisschen weiter.",
+"Ich hab die Liebe immer für übertrieben gehalten. Dann kamst du und hast mich korrigiert.",
+"Ich wäre gern das Meeresrauschen in deiner Muschel. Du würdest mich ans Ohr halten und an Sommer denken.",
+"Du hast etwas an dir, das jeden Raum ein bisschen wärmer macht.",
+"Bist du eine Wolke? Neben dir fühle ich mich nämlich ganz leicht.",
+"Ich will nicht perfekt für dich sein. Ich will nur jeden Tag ein bisschen besser für dich werden.",
+"Wenn ich ein Komet wäre, würde ich meine Bahn ändern, nur um an dir vorbeizufliegen.",
+"Du bist der einzige Mensch, der mich nervös und ruhig zugleich macht.",
+"Ich wäre gern der Atemzug, den du nimmst, bevor du lachst.",
+"Du bist mein Lieblingsplan B, der eigentlich immer Plan A war.",
+"Ich würde für dich die Sterne vom Himmel holen, aber dann wäre es nachts zu dunkel, um dich anzusehen.",
+"Mit dir fühlt sich die Welt kleiner an und das Herz größer.",
+"Bist du Musik? In deiner Nähe fängt mein Herz nämlich an zu tanzen.",
+"Ich wäre gern dein Lieblingsplatz am Fenster. Du würdest bei mir sitzen und träumen.",
+"Du bist die Sorte Schön, die man nicht fotografieren kann, nur fühlen.",
+"Ich will mit dir nachts durch leere Straßen laufen und so tun, als gehöre uns die Stadt.",
+"Wenn du mir schreibst, liest mein Herz schneller als meine Augen.",
+"Ich wäre gern die Wärme deiner Bettdecke an einem kalten Morgen. Du würdest mich nicht loslassen wollen.",
+"Du bist mein Lieblingszufall, der kein Zufall war.",
+"Du machst sogar mein Spiegelbild glücklicher.",
+"Bist du ein Sonnenstrahl? Ich will nämlich die ganze Zeit in deiner Nähe sein und blinzeln.",
+"Ich wäre gern dein Lieblingsparfum. Ich würde den ganzen Tag an dir bleiben.",
+"Du bist die Antwort auf eine Frage, die ich nicht mal stellen konnte.",
+"Wenn Zeit Geld wäre, würde ich alles für dich ausgeben und mich dabei reich fühlen.",
+"Ich hab dein Lächeln in meinem Kopf gespeichert, als Hintergrundbild für schlechte Tage.",
+"Ich wäre gern der Stern, den du dir aussuchst, wenn du einen Wunsch hast. Ich würde ihn sofort erfüllen.",
+"Du bist wie ein Gedicht, das sich nicht reimt und trotzdem perfekt klingt.",
+"Mit dir will ich nicht die Welt sehen. Ich will, dass du meine Welt bist, und den Rest schauen wir uns zusammen an.",
+"Bist du ein Herzschlag? Ohne dich wird es nämlich ziemlich still in mir.",
+"Ich wäre gern der Grund, warum du dein Handy mit einem Lächeln weglegst.",
+"Du bist der Duft von frischem Brot an einem Sonntagmorgen: einfach, warm und unersetzlich.",
+"Ich will dich küssen wie im Film, nur ohne Abspann.",
+"Wenn ich ein Ort wäre, würde ich ein Sternenhimmel am Meer sein, damit du immer zu mir zurückwillst.",
+"Du bist meine liebste Gewohnheit und mein schönstes Abenteuer zugleich.",
+"Ich wäre gern die Schneekugel auf deinem Regal. Du würdest mich schütteln, und in mir würde es für dich schneien.",
+"Du hast eine Art, mein Herz zu berühren, ohne mich anzufassen.",
+"Bist du der Mond? Du ziehst nämlich an meinem Herzen wie an Ebbe und Flut.",
+"Ich wäre gern das Kribbeln in deinem Bauch, wenn du an mich denkst. Ich würde da wohnen bleiben.",
+"Du bist der Grund, warum mein Herz Überstunden macht und sich nie beschwert.",
+"Ich würde dir jeden Tag einen Sonnenuntergang malen, aber du bist schon schöner.",
+"Mit dir ist Stille nicht leer. Sie ist voll von allem, was wir nicht sagen müssen.",
+"Ich wäre gern das Lächeln in deinem Spiegelbild. Ich würde dich jeden Morgen begrüßen.",
+"Bist du ein Märchen? Ich warte nämlich die ganze Zeit auf das „und sie lebten glücklich“.",
+"Du bist mein Lieblingsgedanke, wenn ich die Augen schließe.",
+"Ich will dein sicherer Ort sein, wenn die Welt zu laut wird.",
+"Wenn Liebe ein Spiel wäre, hätte ich schon in der ersten Runde alles auf dich gesetzt.",
+"Ich wäre gern dein Kopfkissen am Sonntag. Du würdest einfach liegen bleiben, bei mir.",
+"Du bist die Sorte Mensch, die man nicht vergisst, sondern immer wieder findet.",
+"Ich hab mein Herz gefragt, was es will. Es hat nur deinen Namen geflüstert und ist rot geworden.",
+"Bist du ein Sommerabend? Mit dir will ich nämlich, dass es nie dunkel wird.",
+"Ich wäre gern dein Lieblingssessel. Du würdest dich in mich fallen lassen, nach jedem langen Tag.",
+"Du bist das Gedicht, das mein Herz schreibt, wenn ich nicht hinschaue.",
+"Ich will dein Lachen sammeln wie andere Leute Muscheln.",
+"Wenn ich Flügel hätte, würde ich nicht wegfliegen. Ich würde nur höher kreisen, um dich besser zu sehen.",
+"Ich wäre gern die Wärme deiner Hände um eine Tasse Kakao. Klein, aber wichtig.",
+"Du bist mein Lieblingsbeweis, dass schöne Dinge wirklich passieren.",
+"Bist du ein Polarlicht? Du bist nämlich selten, magisch und ich kann nicht wegsehen.",
+"Ich will der sein, bei dem du nachts um drei noch anrufen kannst, und der sich freut.",
+"Du bist mein liebster Grund, an morgen zu glauben.",
+"Ich wäre gern dein Tagebuch. Ich würde all deine Geheimnisse hüten und dich nie verraten.",
+"Wenn du mich anlächelst, vergisst mein Herz, wie man normal schlägt.",
+"Du bist schöner als jeder Filter, den es je geben wird.",
+"Ich will mit dir unter einer Decke Filme schauen und vom Film nichts mitbekommen.",
+"Bist du ein Stern? Selbst von weit weg zeigst du mir den Weg.",
+"Ich wäre gern der Wind, der dir einen Kuss auf die Stirn bläst, wenn ich gerade nicht da sein kann.",
+"Du bist die Sorte Glück, die man nicht sucht, sondern die einen findet.",
+"Ich hab versucht, dich in einem Satz zu beschreiben. Es wurde ein Roman.",
+"Wenn ich ein Gefühl wäre, wäre ich das, was du spürst, wenn du nach Hause kommst.",
+"Ich wäre gern dein Lieblingslied im Sommer. Du würdest bei mir das Fenster runterkurbeln und mitsingen.",
+"Du bist der Grund, warum ich glaube, dass Engel keine Flügel brauchen.",
+"Bist du ein Geheimnis? Ich will dich nämlich mein ganzes Leben lang entdecken.",
+"Ich will dich so lange anschauen, bis du verlegen wegschaust, und dann noch ein bisschen länger.",
+"Du bist meine Ruhe und mein Sturm, und ich will beides.",
+"Ich wäre gern ein Sonnenstrahl auf deiner Haut. Ich würde dich wärmen, bis du die Augen schließt.",
+"Wenn du nicht da bist, fehlt mir etwas, das ich vorher nicht mal kannte.",
+"Du bist das Beste an jedem Tag, sogar an den Tagen, an denen wir uns nicht sehen.",
+"Bist du ein Neuanfang? Mit dir fühlt sich nämlich alles an wie zum ersten Mal.",
+"Ich wäre gern die Zeit, die mit dir viel zu schnell vergeht. Ich würde absichtlich langsamer laufen.",
+"Du bist meine schönste Gewohnheit: dich zu lieben, jeden Tag ein bisschen mehr.",
+"Ich will nicht nur ein Kapitel in deinem Leben sein. Ich will die Seite, auf der du am liebsten bleibst.",
+"Du hast mein Herz geklaut. Behalt es, aber pass gut drauf auf.",
+"Wenn ich dich sehe, weiß mein Herz plötzlich, wofür es all die Jahre geübt hat.",
+"Ich wäre gern das Licht, das morgens durch deine Vorhänge fällt. Ich würde dich ganz leise wecken.",
+"Du bist die schönste Ablenkung von allem, was ich eigentlich tun sollte.",
+"Bist du ein Lieblingsfilm? Ich könnte dich nämlich immer wieder anschauen und würde trotzdem an denselben Stellen lächeln.",
+"Ich will mit dir lachen, bis wir beide nicht mehr können, und dann einfach weiterlachen.",
+"Du bist das „Ja“ in einem Leben voller „Vielleicht“.",
+"Ich wäre gern die Gänsehaut auf deinem Arm, wenn ich dir ins Ohr flüstere.",
+"Wenn mein Leben ein Lied wäre, wärst du der Refrain, den alle mitsingen.",
+"Du bist der Grund, warum ich Herzen in beschlagene Fenster male.",
+"Ich würde mit dir überall hin, und wenn es nur bis zur Küche ist, um nachts heimlich Eis zu essen.",
+"Bist du die Sonne? Alles in mir dreht sich nämlich um dich.",
+"Ich wäre gern dein letzter Gedanke vor dem Einschlafen und dein Lieblingstraum danach.",
+"Du bist für mich nicht die Eine unter vielen. Du bist die Eine statt vielen.",
+"Ich will dich festhalten, als wärst du der letzte warme Sommertag.",
+"Wenn du mich ansiehst, fühle ich mich wie der einzige Mensch auf der Welt.",
+"Ich wäre gern ein Teil deiner Geschichte. Am liebsten der Teil, den du am häufigsten erzählst.",
+"Du bist mein Zuhause, egal, wo wir gerade sind.",
+"Bist du ein Morgen nach dem Regen? Mit dir fühlt sich nämlich alles frisch und neu an.",
+"Ich will dich nicht beeindrucken. Ich will dich einfach jeden Tag glücklich machen.",
+"Du hast meinem Herzen das Fliegen beigebracht, ohne dass es je den Boden verliert.",
+"Ich wäre gern der Sternenhimmel über deinem Bett. Ich würde die ganze Nacht über dich wachen.",
+"Wenn ich an Liebe denke, sehe ich keine Herzen. Ich sehe dich.",
+"Du bist wie ein Stern am Tag: Andere sehen dich vielleicht nicht, aber ich weiß, dass du da bist und leuchtest.",
+"Ich wäre gern der Ring an deinem Finger. Ich würde jede deiner Gesten mitmachen.",
+"Wenn Herzen Fenster hätten, würdest du in meinem immer Licht sehen.",
+"Du bist der Kuss, an den ich denke, wenn ich eigentlich an etwas ganz anderes denken sollte.",
+"Ich wäre gern ein Glühwürmchen. Ich würde nur für dich leuchten, wenn du durch die Dunkelheit gehst.",
+"Bist du ein Erdbeben? Seit ich dich kenne, steht in mir nämlich nichts mehr da, wo es vorher war.",
+"Ich will mit dir auf einem Dach sitzen und Flugzeuge zählen, die irgendwohin fliegen, wo es nicht schöner ist als hier.",
+"Du bist die Pfütze, in die ich absichtlich springe, nur weil du lachst, wenn ich es tue.",
+"Ich wäre gern der Sand in deiner Sanduhr. Ich würde ganz langsam fallen, damit wir mehr Zeit haben.",
+"Mit dir schmeckt sogar Leitungswasser wie Champagner.",
+"Bist du Gravitation? Ich falle nämlich ständig in deine Richtung.",
+"Ich will der Grund für deine Lachfalten sein, in vierzig Jahren.",
+"Du bist mein Lieblingsgeheimnis, das ich am liebsten der ganzen Welt erzählen würde.",
+"Ich wäre gern die Kirsche auf deinem Eis. Klein, rot und nur für dich obendrauf.",
+"Wenn Liebe Musik wäre, würde ich ein ganzes Orchester für dich spielen lassen. Ich kann zwar nur Triangel, aber mit Gefühl.",
+"Du bist die Stelle im Lied, bei der man Gänsehaut bekommt.",
+"Ich hab dem Regen gesagt, er soll dich heute verschonen. Ich hoffe, er hört auf mich, so wie mein Herz auf dich.",
+"Bist du ein Geschenk des Himmels? Ich hab nämlich keinen Kassenzettel und will dich auch nicht umtauschen.",
+"Ich wäre gern ein Lied auf deiner Playlist. Ich würde mich jedes Mal freuen, wenn du nicht weiterskippst.",
+"Du machst die Nacht weicher und den Morgen heller.",
+"Ich will deine Hand halten, bis wir beide vergessen, wessen Hand wessen ist.",
+"Wenn ich die Welt neu malen dürfte, würde ich sie in den Farben deines Lächelns malen.",
+"Du bist wie das erste Kapitel eines Buches, bei dem man schon weiß: Das wird mein Lieblingsbuch.",
+"Ich wäre gern ein Augenblick mit dir. Nur einer. Aber einer, der nie aufhört.",
+"Du bist mein Lieblingsmensch, und das wird sich nicht ändern, egal wie viele Tage dieser Knopf noch hat."
+];
+
+// ------------------------------------------------------
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const preview = params.get("vorschau");           // nur zum Testen: ?vorschau=2027-01-05
+const KEY = "rizz-claimed";
+
+function today() {
+  if (preview && /^\d{4}-\d{2}-\d{2}$/.test(preview)) { const [y,m,d] = preview.split("-").map(Number); return new Date(y, m-1, d); }
+  const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+}
+function startDate() { const [y,m,d] = START.split("-").map(Number); return new Date(y, m-1, d); }
+function dayIndex(date) { return Math.round((date - startDate()) / 86400000); } // 0 = erster Tag
+function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+function fmtDate(d) { return d.toLocaleDateString("de-DE", { day:"numeric", month:"long", year:"numeric" }); }
+
+function loadClaimed() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } }
+function saveClaimed(c) { if (preview) return; try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} }
+
+const idx = dayIndex(today());
+const claimed = loadClaimed();
+
+function showQuote(text, animate) {
+  const q = $("quote"); q.innerHTML = "";
+  text.split(" ").forEach((w, i) => {
+    const s = document.createElement("span"); s.textContent = w; q.appendChild(s); q.append(" ");
+    if (animate) setTimeout(() => s.classList.add("in"), 250 + i * 90); else s.classList.add("in");
+  });
+  $("closed").classList.add("hide"); $("open").classList.remove("hide");
+  $("claim").classList.add("hide"); $("after").classList.remove("hide"); $("copy").classList.remove("hide");
+  tick();
+}
+
+function tick() {
+  const now = new Date(); const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  let s = Math.max(0, Math.floor((next - now) / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); s = s % 60;
+  $("cd").textContent = `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+  if (h === 0 && m === 0 && s === 0 && !preview) setTimeout(() => location.reload(), 1500);
+}
+
+function init() {
+  if (idx < 0) {
+    $("day").textContent = "Bald geht's los …";
+    $("closedHint").textContent = `Ab dem ${fmtDate(startDate())} wartet hier jeden Tag etwas auf dich.`;
+    $("claim").classList.add("hide");
+    return;
+  }
+  if (idx >= LINES.length) {
+    $("day").textContent = `Alle ${LINES.length} Tage geschafft`;
+    $("closed").innerHTML = `<div class="seal">🥹</div><div class="hint" style="font-size:17px;color:#fff7fb">
+      Du hast alle ${LINES.length} Sprüche gesammelt.<br><br>Sag mir Bescheid, dann schreibe ich dir neue. ❤️</div>`;
+    $("claim").classList.add("hide");
+    return;
+  }
+  $("day").textContent = `Tag ${idx + 1} von ${LINES.length}`;
+  const key = ymd(today());
+  if (claimed[key]) showQuote(LINES[idx], false);
+  $("claim").onclick = () => {
+    claimed[key] = true; saveClaimed(claimed);
+    $("card").animate([{ transform: "scale(1)" }, { transform: "scale(1.04)" }, { transform: "scale(1)" }], { duration: 500, easing: "ease-out" });
+    burst(); showQuote(LINES[idx], true);
+    if (navigator.vibrate) navigator.vibrate(30);
+  };
+}
+
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(LINES[idx]); const t = $("toast"); t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 1400); } catch (e) {}
+};
+
+// Sammlung: nur die Sprüche, die sie wirklich abgeholt hat
+$("albumBtn").onclick = () => {
+  const list = $("albumList"); list.innerHTML = "";
+  const days = Object.keys(claimed).filter(k => claimed[k]).map(k => { const [y,m,d] = k.split("-").map(Number); return new Date(y, m-1, d); })
+    .map(d => ({ d, i: dayIndex(d) })).filter(x => x.i >= 0 && x.i < LINES.length && x.i <= idx).sort((a, b) => b.i - a.i);
+  days.forEach(({ d, i }) => {
+    const e = document.createElement("div"); e.className = "entry";
+    e.innerHTML = `<small>Tag ${i + 1} · ${d.toLocaleDateString("de-DE", { day:"numeric", month:"short" })}</small><p></p>`;
+    e.querySelector("p").textContent = LINES[i]; list.appendChild(e);
+  });
+  $("albumSub").textContent = days.length ? `${days.length} von ${LINES.length} gesammelt` : "Hier landen deine Sprüche. Hol dir den ersten! 💌";
+  $("album").classList.remove("hide"); $("album").scrollTop = 0;
+};
+$("albumClose").onclick = () => $("album").classList.add("hide");
+
+// Schwebende Herzen im Hintergrund
+const sky = $("sky"), SYM = ["❤", "✦", "♡", "✧"];
+for (let i = 0; i < 16; i++) {
+  const p = document.createElement("div"); p.className = "p"; p.textContent = SYM[i % SYM.length];
+  p.style.left = (Math.random() * 100) + "%"; p.style.fontSize = (10 + Math.random() * 16) + "px";
+  p.style.animationDuration = (12 + Math.random() * 14) + "s"; p.style.animationDelay = (-Math.random() * 20) + "s";
+  sky.appendChild(p);
+}
+function burst() {
+  for (let i = 0; i < 18; i++) {
+    const h = document.createElement("div"); h.textContent = Math.random() < .7 ? "❤" : "✨";
+    Object.assign(h.style, { position: "fixed", left: "50%", top: "50%", fontSize: (14 + Math.random() * 14) + "px", color: "#ff8db5",
+      pointerEvents: "none", zIndex: 9, transition: "transform 1.1s cubic-bezier(.15,.7,.3,1), opacity 1.1s" });
+    document.body.appendChild(h);
+    const a = Math.random() * Math.PI * 2, r = 90 + Math.random() * 150;
+    requestAnimationFrame(() => { h.style.transform = `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r - 40}px) scale(1.2)`; h.style.opacity = 0; });
+    setTimeout(() => h.remove(), 1200);
+  }
+}
+setInterval(() => { if (!$("after").classList.contains("hide")) tick(); }, 1000);
+init();
+</script>
+</body>
+</html>
