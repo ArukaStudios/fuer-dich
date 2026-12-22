@@ -7,18 +7,21 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Für dich">
-<meta name="theme-color" content="#1a0b22">
+<meta name="theme-color" content="#14081c">
+<meta name="color-scheme" content="dark">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Für dich 💌</title>
 <style>
 :root{--ink:#fff7fb;--mut:#d9b8cc;--rose:#ff7aa8;--gold:#ffd6a0;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+html{background:#14081c;min-height:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;color:var(--ink);
-background:radial-gradient(120% 80% at 50% 0%,#5a1f4e 0%,#2a0f33 45%,#14081c 100%) fixed;overflow-x:hidden;overflow-y:auto;
+background:transparent;min-height:100vh;min-height:100dvh;overflow-x:hidden;
 display:flex;flex-direction:column;
 padding:max(24px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom))}
+#bgfill{position:fixed;left:0;right:0;top:-120px;bottom:-120px;z-index:-1;pointer-events:none;
+background:radial-gradient(120% 80% at 50% 10%,#5a1f4e 0%,#2a0f33 45%,#14081c 100%)}
 #sky{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .p{position:absolute;bottom:-40px;opacity:0;animation:up linear infinite;color:#ffb3cf;filter:blur(.3px)}
 @keyframes up{0%{transform:translateY(0) scale(.8);opacity:0}10%{opacity:.55}90%{opacity:.35}100%{transform:translateY(-110vh) scale(1.1);opacity:0}}
@@ -76,6 +79,7 @@ padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;tr
 </style>
 </head>
 <body>
+<div id="bgfill"></div>
 <div id="sky"></div>
 
 <div class="wrap">
